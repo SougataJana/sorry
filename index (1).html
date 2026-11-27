@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>I'm Sorry</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #14101f; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  #field { position: fixed; inset: 0; pointer-events: none; }
+  .s { position: absolute; font-weight: 700; white-space: nowrap; animation: pop .5s ease-out both; text-shadow: 0 2px 10px rgba(0,0,0,.5); }
+  @keyframes pop { from { transform: scale(0) rotate(-20deg); opacity: 0; } to { transform: scale(1) rotate(var(--r)); opacity: .9; } }
+  .card { position: fixed; left: 50%; top: 50%; transform: translate(-50%,-50%); z-index: 5;
+    background: rgba(255,255,255,.96); color: #2a2140; border-radius: 22px; padding: 28px 26px 24px;
+    width: min(88vw, 360px); text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+  .card h1 { margin: 0 0 6px; font-size: 30px; }
+  .card p { margin: 0 0 18px; color: #6b5f85; font-size: 15px; line-height: 1.45; }
+  .count { font-size: 13px; color: #9a8fb2; margin-top: 14px; }
+  .btns { display: flex; gap: 12px; justify-content: center; position: relative; min-height: 48px; }
+  button { font: inherit; font-weight: 700; font-size: 16px; border: 0; border-radius: 999px; padding: 12px 22px; cursor: pointer; }
+  #yes { background: #ff4f8b; color: #fff; box-shadow: 0 6px 18px rgba(255,79,139,.45); }
+  #no { background: #ece8f4; color: #6b5f85; transition: transform .2s; }
+  .done h1 { font-size: 34px; }
+</style>
+</head>
+<body>
+<div id="field"></div>
+
+<div class="card" id="card">
+  <h1>I'm sorry 🥺</h1>
+  <p>I won't stop saying it until you forgive me.</p>
+  <div class="btns">
+    <button id="yes">Forgive you</button>
+    <button id="no">No</button>
+  </div>
+  <div class="count"><span id="n">0</span> sorries and counting…</div>
+</div>
+
+<script>
+  const field = document.getElementById('field');
+  const words = ['Sorry', 'Sorry 🥺', 'I\'m sorry', 'Sowwy', 'SORRY', 'Sorry 🙏', 'Maaf karo 🙏'];
+  let n = 0;
+  const loop = setInterval(() => {
+    const s = document.createElement('div');
+    s.className = 's';
+    s.textContent = words[Math.floor(Math.random() * words.length)];
+    s.style.left = Math.random() * 92 + 'vw';
+    s.style.top = Math.random() * 94 + 'vh';
+    s.style.color = `hsl(${Math.random() * 360},85%,68%)`;
+    s.style.fontSize = (14 + Math.random() * 30) + 'px';
+    s.style.setProperty('--r', (Math.random() * 40 - 20) + 'deg');
+    field.appendChild(s);
+    if (field.children.length > 400) field.firstChild.remove();
+    document.getElementById('n').textContent = ++n;
+  }, 140);
+
+  const no = document.getElementById('no');
+  const dodge = () => {
+    const x = (Math.random() * 160 - 80), y = (Math.random() * 80 - 40);
+    no.style.transform = `translate(${x}px, ${y}px)`;
+  };
+  no.addEventListener('mouseenter', dodge);
+  no.addEventListener('click', (e) => { e.preventDefault(); dodge(); no.textContent = ['Please? 🥺','Try again','Really?','No ❌'][Math.floor(Math.random()*4)]; });
+
+  document.getElementById('yes').addEventListener('click', () => {
+    clearInterval(loop);
+    // Push notification to your phone via ntfy.sh
+    fetch('https://ntfy.sh/sorry-sougata-0e182113', {
+      method: 'POST',
+      headers: { 'Title': 'She forgave you!', 'Tags': 'tada' },
+      body: 'She pressed "Forgive you" after ' + n + ' sorries (' + new Date().toLocaleString() + ')'
+    }).catch(() => {});
+    field.innerHTML = '';
+    const card = document.getElementById('card');
+    card.classList.add('done');
+    card.innerHTML = `<h1>Yay! 😊</h1><p>Thank you for forgiving me.<br>It took ${n} sorries, but it was worth it.</p>`;
+  });
+</script>
+</body>
+</html>
